@@ -9,5 +9,33 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-210826-315B-NadlerBoundedJumpFiniteStateEnumeration",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For which classical permutation patterns $\\tau$ does the class $C_{n,m}(\\tau)$ admit a finite-state description for each fixed positive jump bound $m$? More precisely, is there, for every such $m$ and $\\tau$, a deterministic finite automaton depending only on $m$ and $\\tau$ that accepts exactly the successor codes of the permutations in $C_{n,m}(\\tau)$ at every length $n$?\n\nFor the increasing pattern $12\\cdots k$, can one count the permutations with $\\operatorname{LIS}(\\pi)\\le k-1$ and jump bound $m$ in $f(m,k)n^{O(1)}$ time, with the polynomial degree independent of $m$ and $k$?",
+          "title": "Finite-state enumeration of bounded-jump pattern avoiders",
+          "value": "The question asks how far finite-state enumeration extends beyond the original three-entry increasing pattern. The successor-code construction gives exact counts for every classical pattern and a fixed-parameter algorithm for counting permutations with a bounded longest increasing subsequence."
+        },
+        "zh": {
+          "statement": "固定正整数跳跃上界 $m$ 时，哪些经典排列模式 $\\tau$ 的规避类 $C_{n,m}(\\tau)$ 有有限状态描述？具体而言，对每个这样的 $m$ 和 $\\tau$，是否存在一台只依赖于 $m$ 和 $\\tau$ 的确定性有限自动机，使其在任意长度 $n$ 上恰好接受 $C_{n,m}(\\tau)$ 中排列的后继编码？\n\n对递增模式 $12\\cdots k$，能否在 $f(m,k)n^{O(1)}$ 时间内精确计算跳跃上界为 $m$ 且 $\\operatorname{LIS}(\\pi)\\le k-1$ 的排列数，其中多项式的次数与 $m$ 和 $k$ 无关？",
+          "title": "有界跳跃模式规避排列的有限状态计数",
+          "value": "原题问有限状态计数能否从长度为三的递增模式推广到其他经典模式。后继编码构造可对任意经典模式精确计数，并为最长递增子序列长度受限的排列给出固定参数计数算法。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Nathaniel Nadler"
+        ],
+        "locator": "§9.2, “Other pattern restrictions,” p. 47, the finite-state question following the definition of the avoidance class and the fixed-parameter counting question in the final sentence.",
+        "path": "README.md",
+        "prior_credit": "Nathaniel Nadler posed the two questions and developed the active-profile transfer system for avoidance of the increasing pattern of length three. Trureturing gives the general construction using successor codes.",
+        "revision": "3919c0b097e5443d91bd96594970e9dfc731cc0b",
+        "sha256": "53d9404ae7f36f41f68f3c04e6085480f21b895ed1209114b914676439ceaab8"
+      },
+      "state": "preparing",
+      "target_digest": "04162f347be468d8453561c4118de1404c0e1289d984a2d1711f9416d8a6fb22"
+    }
+  }
 }
