@@ -24,6 +24,30 @@
           "value": "原题问有限状态计数能否从长度为三的递增模式推广到其他经典模式。后继编码构造可对任意经典模式精确计数，并为最长递增子序列长度受限的排列给出固定参数计数算法。"
         }
       },
+      "review": {
+        "boundary_cases": "For n=0, the empty permutation avoids all nonempty patterns and has the empty code. For n=1 the jump is the terminal zero. If k=1 the LIS class contains only the empty permutation, and when n<k all permutations avoid the length-k pattern.",
+        "correspondence": {
+          "conclusion": "A single finite deterministic recognizer for all lengths and exact counts via a suffix recurrence, binary width bound, and coefficient times (n+1)^2 charge answer the two questions affirmatively. The general result specializes to the identity pattern of length k.",
+          "correspondence": "Adding one to both Fin n indices and values recovers the paper’s 1-based indexing, preserving order and signed differences. The specified encoding bijection gives exact recognition, and recurrence plus cardinality gives exact enumeration with the stated arithmetic charge.",
+          "definitions": "The avoidance subtype uses Fin n permutations and increasing position maps preserving pairwise relative order. The signed jump and terminal zero define the value-indexed code. The finite alphabet and DFA acceptance are specified explicitly.",
+          "hypotheses": "The outer universal quantifiers require positive jump bound and nonempty classical pattern. All natural lengths, including zero, are permitted. The original positive m and the pattern length k positive agree with the frozen target.",
+          "reviewer": "site-review-_F5gkuld94Cw-SRd4WGN73XssbKgRtlIafVrsfVU2DE",
+          "scope": "The paper leaves the choice of finite-state description open. The target chooses the effective successor-code construction for arbitrary singleton classical patterns. The fixed upstream construction is more general for finite forbidden lists. Section 9.1 profile minimization and Sections 9.3–9.4 are separate research questions.",
+          "source_statement": "Nadler v1 §9.2 p. 47 lines 2502–2505 defines the bounded-jump avoidance class and asks which fixed patterns have a finite-state description. Lines 2509–2517 give the increasing-pattern/LIS specialization and FPT counting question. Both are represented in the frozen statement."
+        },
+        "dependencies": "The frozen file imports Mathlib and defines its own mathematical objects. The prior solution is fixed to Nadler.automaton, Nadler.acceptedWordsEquiv, Nadler.count_eq and Nadler.table_binary_bound in the cited upstream module, with successorCodeEquiv from its dependency. The actual construction is computable and the bit-time interpretation uses ordinary binary addition.",
+        "domains": "m and lengths are naturals, m and the pattern length are positive, permutations are finite bijections, state and alphabet are finite, and all suffix counts are natural numbers. The finite-state witnesses precede universal n.",
+        "evidence": {
+          "audit_sha256": "2216ed27288fbfd4344dbda8bce4e59358cb2db344d08237ebababa531768079",
+          "owner_pull_request": 1,
+          "proposal_sha256": "d474711ddb7f722c050081365f51e3974e3e75e2f864f4801baad900bc30042b"
+        },
+        "nonvacuity": "The outer universal statement ranges over every positive parameter and all lengths. Every finite-state witness must recognize precisely the actual successor codes, produce a uniquely determined suffix table, and return the exact cardinality at every length.",
+        "preparer": "site-publication-3919c0b097e5443d91bd96594970e9dfc731cc0b",
+        "reviewer": "site-review-_F5gkuld94Cw-SRd4WGN73XssbKgRtlIafVrsfVU2DE",
+        "source_sha256": "53d9404ae7f36f41f68f3c04e6085480f21b895ed1209114b914676439ceaab8",
+        "target_digest": "04162f347be468d8453561c4118de1404c0e1289d984a2d1711f9416d8a6fb22"
+      },
       "source": {
         "authors": [
           "Nathaniel Nadler"
@@ -34,7 +58,7 @@
         "revision": "3919c0b097e5443d91bd96594970e9dfc731cc0b",
         "sha256": "53d9404ae7f36f41f68f3c04e6085480f21b895ed1209114b914676439ceaab8"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "04162f347be468d8453561c4118de1404c0e1289d984a2d1711f9416d8a6fb22"
     }
   }
