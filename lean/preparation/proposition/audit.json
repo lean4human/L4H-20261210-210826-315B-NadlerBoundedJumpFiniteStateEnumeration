@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The state type is inhabited by start. Length zero is included and the terminal marker 0 belongs to the letter alphabet.",
+      "clause": "fixed-parameters-and-dfa",
+      "conclusion": "One fixed finite automaton recognizes the encoded class uniformly in n. NadlerFiniteStateEnumeration requires that all lengths share its finite state space.",
+      "definitions": "State is a finite type with a specified Fintype, a start state, deterministic transition on NadlerJumpLetter m, Boolean acceptance, and a suffixCount function.",
+      "dependencies": "The source class is defined via nadlerPermutations and code via nadlerEncode. The fixed upstream Nadler.automaton gives an effective witness.",
+      "hypotheses": "The positive m and positive pattern length hypotheses are written explicitly in wishpool_target_prop. No bound on n other than being natural is imposed.",
+      "nonvacuity": "The class is a genuine subtype of permutations, and a single fixed witness must satisfy all lengths and all codes. This gives substantive uniform recognition.",
+      "quantifiers": "For each positive m and each positive-length classical pattern τ, the witnesses are chosen before any length n. The outer wishpool_target_prop quantifies exactly these parameters.",
+      "scope_and_credit": "Nadler v1 §9.2 p. 47 lines 2502–2505 asks which patterns have a finite-state description. The value-indexed DFA is the subsequent Trureturing construction answering it affirmatively for all classical patterns.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The last jump is defined as zero, satisfying both bounds automatically. Empty permutations and patterns longer than n create no nontrivial occurrence.",
+      "clause": "class-and-pattern-avoidance",
+      "conclusion": "The subtype nadlerPermutations m n [τ] consists exactly of bounded-jump permutations that avoid τ. The conjunction and negation have the source direction.",
+      "definitions": "Fin n indexes the same order as 1 through n after subtracting one. nadlerJump is signed, nadlerBounded enforces both inequalities, and nadlerOccurs uses strict position increase and relative order iff.",
+      "dependencies": "The paper defines C_{n,m}(τ) at §9.2 line 2503 and the adjacent-index range in §1 lines 47–49. The Lean subtype and standard permutation type suffice.",
+      "hypotheses": "m is positive in the outer target, τ has positive length, and no assumption forces the class to be nonempty at a given length. The absolute bound includes equality.",
+      "nonvacuity": "For m positive, descending permutations provide examples when τ is increasing of length at least two, and the empty permutation is valid for every positive-length pattern.",
+      "quantifiers": "For each n, every permutation p is a bijection of Fin n. Occurrence quantifies an increasing assignment of all τ positions and all pairs of pattern entries.",
+      "scope_and_credit": "The avoidance class and jump restriction are Nadler’s original objects. The Fin representation and the zero terminal convention are faithful formalization choices.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty word has no entries and represents the empty permutation. The unique final position in a nonempty permutation uses zero, while adjacent distinct values give nonzero jumps.",
+      "clause": "successor-encoding-bijection",
+      "conclusion": "The equivalence gives both completeness and soundness and the equality of the underlying word fixes the actual encoding. The acceptance condition is the fold of step from start.",
+      "definitions": "At value x the function p.symm finds its position, then nadlerJump records the signed displacement or zero. List.ofFn lists all values in their natural order.",
+      "dependencies": "Nadler.successorCodeEquiv and Nadler.acceptedWordsEquiv are the fixed Trureturing declarations. The local definitions mirror Jump, Bounded, Occurs, Permutations and encode.",
+      "hypotheses": "The boundedness witness proves each signed value belongs to the finite interval alphabet. The permutation and forbidden singleton conditions are inherited from the subtype.",
+      "nonvacuity": "An arbitrary finite automaton recognizing unrelated words cannot meet the encoding equality. Surjectivity forbids extraneous accepted words and injectivity excludes duplicate encodings.",
+      "quantifiers": "For every n, there is an equivalence of the source subtype and accepted words of length n. Every source permutation is mapped by that equivalence to its specified successor code.",
+      "scope_and_credit": "The original finite-state question permits a finite-state encoding of the class. The successor code is the team’s explicit representation and imposes a concrete recognition obligation.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "When k=1, only the empty permutation is permitted, matching LIS≤0. When n<k, the forbidden pattern cannot occur, so only the jump condition remains.",
+      "clause": "increasing-pattern-specialization",
+      "conclusion": "The same fixed-state recognition and counting conclusions apply to the class with LIS at most k−1. The coefficient may depend on m and k while the length exponent is two.",
+      "definitions": "For the identity permutation on Fin k, strict position increase and the pairwise relative-order condition mean a strictly increasing subsequence of length k.",
+      "dependencies": "The specialization follows directly from the general target and Nadler.automaton for a singleton forbidden list. The dossier and Blueprint Theorem 1.3 explicitly identify this specialization.",
+      "hypotheses": "Both parameters m and k are positive. Since any longer increasing subsequence has a length-k subsequence, the avoidance condition and the LIS inequality agree.",
+      "nonvacuity": "For k≥2 the decreasing permutation of any length gives a member for positive m. The counting theorem also returns zero for legitimately empty classes.",
+      "quantifiers": "Every m positive and pattern τ of positive length is covered, so choosing τ as the increasing permutation of arbitrary positive length k yields the stated universal specialization.",
+      "scope_and_credit": "Nadler states this independent test case in §9.2 lines 2509–2517. Both source questions are addressed together because the general construction and count specialize to the increasing pattern.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The length-zero continuation is the empty word. Rejecting states can have zero base counts, and the recurrence also covers dead states and zero counts.",
+      "clause": "suffix-base-and-transition",
+      "conclusion": "The base is 1 exactly at accepting states and 0 otherwise. The recurrence decomposes all length-(t+1) continuations according to their first letter.",
+      "definitions": "suffixCount t q corresponds to D_t(q). accept is Boolean and step is the deterministic δ. The sum over NadlerJumpLetter m is finite.",
+      "dependencies": "WordTracks.table and WordTracks.lookup implement the base and recurrence in the fixed source. The reviewed wrapper expresses the upstream tabulated-row lookup identity.",
+      "hypotheses": "The same DFA witnesses all clauses. Every state-letter pair has a transition and the alphabet includes every signed integer between −m and m.",
+      "nonvacuity": "These equations fix suffixCount uniquely by induction for all natural lengths. They prevent an arbitrary counting function unrelated to the DFA from serving as a witness.",
+      "quantifiers": "The base is required for every state q and the recurrence for every natural t and every state q. The sum includes every letter in the fixed finite alphabet.",
+      "scope_and_credit": "The recurrence is an implementation of the finite-state enumeration requested by Nadler. The later Trureturing proof constructs and verifies the counting function.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For n=0 the empty permutation is counted once for every positive-length forbidden pattern. If the subtype is empty at another length, its count is zero.",
+      "clause": "exact-cardinality",
+      "conclusion": "The start-state count is exactly the class cardinality, as asked by the source. The direction is equality, so both undercounting and overcounting are excluded.",
+      "definitions": "Nat.card applies to the subtype of permutations satisfying boundedness and avoidance. suffixCount n start counts accepted words of length n.",
+      "dependencies": "Nadler.count_eq at fixed NadlerFiniteState.lean line 695 is the direct exact-cardinality declaration, using the accepted-word equivalence and table recurrence.",
+      "hypotheses": "The target conditions require the deterministic finite automaton and the recurrence from the preceding clauses. No additional promise on the number of permutations is needed.",
+      "nonvacuity": "Finite permutation classes have natural cardinalities. At parameters with nonempty classes the equality enforces positive counts, and at empty classes it enforces zero.",
+      "quantifiers": "The equality is required for every natural length n and counts from the same start state and automaton used by the encoding bijection.",
+      "scope_and_credit": "The exact counting goal is the final sentence of Nadler §9.2. Blueprint Theorem 1.3 records Trureturing’s proof for any fixed finite forbidden list, including the original singleton patterns.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The added one in the width and length factors covers zero counts and n=0. For n≥1, (n+1)^2 is O(n^2), matching the stated asymptotic question.",
+      "clause": "binary-bound-and-complexity",
+      "conclusion": "Every count is at most (2m+1)^t by the recurrence and hence fits in the indicated bit width. The total charge is bounded by coefficient*(n+1)^2, giving the requested fixed polynomial exponent.",
+      "definitions": "The alphabet has 2m+1 symbols. The strict power-of-two bound uses (2*m+1).log2.succ*t+1 binary digits, and the final product counts layers, state-letter pairs and bit width.",
+      "dependencies": "Nadler.table_binary_bound and Nadler.count_eq are the fixed upstream theorems. Blueprint Theorem 1.4 explains the ordinary binary-addition cost and parameter-only transition lookup overhead.",
+      "hypotheses": "Ordinary binary addition, a finite transition table and fixed automaton construction are the arithmetic model in the frozen prose. Their costs depend on the fixed parameters.",
+      "nonvacuity": "The inequality controls all table entries, and the actual count equality and recurrence supply the algorithm being costed. The finite construction of the automaton is independent of n.",
+      "quantifiers": "The magnitude bound holds for every suffix length t and every state q. One natural coefficient is chosen for each fixed automaton and the charge inequality then holds for all n.",
+      "scope_and_credit": "The FPT question is Nadler §9.2 lines 2516–2517. The quadratic arithmetic charge is a concrete sufficient bound supplied by Trureturing; it measures the stated recurrence rather than a machine-specific runtime semantics.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "d474711ddb7f722c050081365f51e3974e3e75e2f864f4801baad900bc30042b",
+  "repository": "lean4human/L4H-20261210-210826-315B-NadlerBoundedJumpFiniteStateEnumeration",
+  "reviewer_operation": "site-review-_F5gkuld94Cw-SRd4WGN73XssbKgRtlIafVrsfVU2DE",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The complete original problem is Nathaniel Nadler’s arXiv:2610.02526v1 §9.2, p. 47. The first question follows the exact definition of C_{n,m}(τ), and the final sentence asks for FPT counting for LIS at most k−1. The frozen English and Chinese formulations faithfully preserve the positive jump parameter, classical pattern notion, all lengths, increasing-pattern specialization, exact count and parameter-independent exponent. The Lean target fixes an explicit finite-state successor representation and requires a sufficient binary arithmetic bound. The referenced construction gives affirmative answers to both questions. The separate profile-minimization and other further directions in §9 are independently identified.",
+  "source_digest": "53d9404ae7f36f41f68f3c04e6085480f21b895ed1209114b914676439ceaab8",
+  "target_id": "proposition"
+}

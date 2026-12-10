@@ -1,0 +1,111 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For which classical permutation patterns $\\tau$ does the class $C_{n,m}(\\tau)$ admit a finite-state description for each fixed positive jump bound $m$? More precisely, is there, for every such $m$ and $\\tau$, a deterministic finite automaton depending only on $m$ and $\\tau$ that accepts exactly the successor codes of the permutations in $C_{n,m}(\\tau)$ at every length $n$?",
+      "id": "fixed-parameters-and-dfa",
+      "lean_fragment": "def nadlerFiniteStateEnumeration (m : ℕ) (forbidden : List NadlerClassicalPattern) : Prop :=\n  ∃ (State : Type) (states : Fintype State) (start : State)\n    (step : State → NadlerJumpLetter m → State) (accept : State → Bool)\n    (suffixCount : ℕ → State → ℕ),",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $n\\ge 0$ and $m,k\\ge 1$. A permutation $\\pi\\in S_n$ avoids $\\tau$ if it has no subsequence whose entries have the same relative order as $\\tau$. Write $\\operatorname{Av}_n(\\tau)$ for the set of those permutations and set\n$$\nC_{n,m}(\\tau)=\\{\\pi\\in\\operatorname{Av}_n(\\tau):|\\pi_{i+1}-\\pi_i|\\le m\\ \\text{for every }1\\le i<n\\}.\n$$",
+      "id": "class-and-pattern-avoidance",
+      "lean_fragment": "abbrev NadlerJumpLetter (m : ℕ) := ↥(Finset.Icc (-(m : ℤ)) (m : ℤ))\nabbrev NadlerClassicalPattern := Σ k : ℕ, Equiv.Perm (Fin k)\n\ndef nadlerJump {n : ℕ} (p : Equiv.Perm (Fin n)) (i : Fin n) : ℤ :=\n  if h : i.val + 1 < n then ((p ⟨i.val + 1, h⟩).val : ℤ) - (p i).val else 0\n\ndef nadlerBounded {n : ℕ} (m : ℕ) (p : Equiv.Perm (Fin n)) : Prop :=\n  ∀ i, -(m : ℤ) ≤ nadlerJump p i ∧ nadlerJump p i ≤ (m : ℤ)\n\ndef nadlerOccurs {n : ℕ} (p : Equiv.Perm (Fin n)) (τ : NadlerClassicalPattern) : Prop :=\n  ∃ positions : Fin τ.1 → Fin n, StrictMono positions ∧\n    ∀ i j, p (positions i) < p (positions j) ↔ τ.2 i < τ.2 j\n\ndef nadlerPermutations (m n : ℕ) (forbidden : List NadlerClassicalPattern) :=\n  {p : Equiv.Perm (Fin n) // nadlerBounded m p ∧ ∀ τ ∈ forbidden, ¬ nadlerOccurs p τ}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The successor code is a word over $A_m=\\{-m,-m+1,\\ldots,m\\}$ indexed by the values $1,\\ldots,n$. At value $\\pi_i$ it records $\\pi_{i+1}-\\pi_i$ if $i<n$ and $0$ if $i=n$. The empty permutation has the empty code. For the increasing pattern, avoidance is equivalent to having longest increasing subsequence length at most $k-1$.",
+      "id": "successor-encoding-bijection",
+      "lean_fragment": "def nadlerEncode {m n : ℕ} (p : Equiv.Perm (Fin n)) (bounded : nadlerBounded m p) :\n    Fin n → NadlerJumpLetter m :=\n  fun value => ⟨nadlerJump p (p.symm value), Finset.mem_Icc.mpr (bounded (p.symm value))⟩\n\n/-- Recognize the successor codes and count them with finite-state suffix counts.\nThe last inequality bounds the charge for binary arithmetic through length n. -/\ndef nadlerFiniteStateEnumeration (m : ℕ) (forbidden : List NadlerClassicalPattern) : Prop :=\n  ∃ (State : Type) (states : Fintype State) (start : State)\n    (step : State → NadlerJumpLetter m → State) (accept : State → Bool)\n    (suffixCount : ℕ → State → ℕ),\n    (∀ n, ∃ encoding : nadlerPermutations m n forbidden ≃\n        {w : List (NadlerJumpLetter m) // w.length = n ∧ accept (w.foldl step start) = true},\n      ∀ p, (encoding p).val = List.ofFn (nadlerEncode p.val p.property.1)) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For the increasing pattern $12\\cdots k$, can one count the permutations with $\\operatorname{LIS}(\\pi)\\le k-1$ and jump bound $m$ in $f(m,k)n^{O(1)}$ time, with the polynomial degree independent of $m$ and $k$?",
+      "id": "increasing-pattern-specialization",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (m : ℕ), 0 < m → ∀ (τ : NadlerClassicalPattern), 0 < τ.1 →\n    nadlerFiniteStateEnumeration m [τ]",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a finite automaton with transition function $\\delta$, let $D_t(q)$ count the accepted continuations of length $t$ from state $q$. It starts at $D_0(q)=1$ for accepting states and $0$ otherwise, and obeys\n$$\nD_{t+1}(q)=\\sum_{a\\in A_m}D_t(\\delta(q,a)).\n$$",
+      "id": "suffix-base-and-transition",
+      "lean_fragment": "    (∀ q, suffixCount 0 q = if accept q then 1 else 0) ∧\n    (∀ t q, suffixCount (t + 1) q = ∑ a, suffixCount t (step q a)) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For the increasing pattern $12\\cdots k$, can one count the permutations with $\\operatorname{LIS}(\\pi)\\le k-1$ and jump bound $m$ in $f(m,k)n^{O(1)}$ time, with the polynomial degree independent of $m$ and $k$?",
+      "id": "exact-cardinality",
+      "lean_fragment": "    (∀ n, suffixCount n start = Nat.card (nadlerPermutations m n forbidden)) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Each $D_t(q)$ is at most $(2m+1)^t$. The recurrence uses at most $|Q|(2m+1)$ additions per layer for a state set $Q$. With ordinary binary addition this gives the quadratic bit-time bound in $n+1$, with a factor depending on the fixed automaton, including its one-time construction.",
+      "id": "binary-bound-and-complexity",
+      "lean_fragment": "    (∀ t q, suffixCount t q < 2 ^ ((2 * m + 1).log2.succ * t + 1)) ∧\n    (∃ coefficient : ℕ, ∀ n,\n      (n + 1) * (@Fintype.card State states) * (2 * m + 1) * ((2 * m + 1).log2.succ * n + 1) ≤\n        coefficient * (n + 1) ^ 2)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-3919c0b097e5443d91bd96594970e9dfc731cc0b",
+  "reading": {
+    "en": {
+      "contribution": "The target specifies a value-indexed successor encoding, a uniform finite deterministic automaton, an exact suffix-count recurrence and a quadratic binary-arithmetic charge with parameter-dependent coefficient. The fixed Trureturing construction answers both source questions.",
+      "credit": "Nathaniel Nadler posed the general finite-state and increasing-pattern counting questions in arXiv:2610.02526v1, §9.2, p. 47. Trureturing revision 5f1bb01d92f79c036c93b564d2a7931573620ef4 gives the automaton, bijection, exact count and binary bound.",
+      "motivation": "Nadler’s bounded-adjacency restriction admits an exact finite-state enumeration for avoidance of 123. Section 9.2 asks how far this extends to other classical patterns and whether increasing-pattern avoidance admits fixed-parameter exact counting.",
+      "statement": "For which classical permutation patterns $\\tau$ does the class $C_{n,m}(\\tau)$ admit a finite-state description for each fixed positive jump bound $m$? More precisely, is there, for every such $m$ and $\\tau$, a deterministic finite automaton depending only on $m$ and $\\tau$ that accepts exactly the successor codes of the permutations in $C_{n,m}(\\tau)$ at every length $n$?\n\nFor the increasing pattern $12\\cdots k$, can one count the permutations with $\\operatorname{LIS}(\\pi)\\le k-1$ and jump bound $m$ in $f(m,k)n^{O(1)}$ time, with the polynomial degree independent of $m$ and $k$?",
+      "title": "Finite-state enumeration of bounded-jump pattern avoiders"
+    },
+    "zh": {
+      "contribution": "冻结命题规定按数值索引的后继编码、对所有长度统一的有限确定自动机、后缀计数的递推及精确性，以及系数依赖参数的二次二进制算术开销上界。既有 Trureturing 构造涵盖两个原始提问。",
+      "credit": "Nathaniel Nadler 在 arXiv:2610.02526v1 第 9.2 节第 47 页提出两问。Trureturing 的固定提交 5f1bb01d92f79c036c93b564d2a7931573620ef4 给出自动机、编码双射、精确计数和二进制位数上界。",
+      "motivation": "Nadler 对规避 123 且相邻数值差受限的排列建立了有限状态枚举。原论文第 9.2 节提出向任意经典排列模式推广的有限状态问题，并追问递增模式的固定参数精确计数。",
+      "statement": "固定正整数跳跃上界 $m$ 时，哪些经典排列模式 $\\tau$ 的规避类 $C_{n,m}(\\tau)$ 有有限状态描述？具体而言，对每个这样的 $m$ 和 $\\tau$，是否存在一台只依赖于 $m$ 和 $\\tau$ 的确定性有限自动机，使其在任意长度 $n$ 上恰好接受 $C_{n,m}(\\tau)$ 中排列的后继编码？\n\n对递增模式 $12\\cdots k$，能否在 $f(m,k)n^{O(1)}$ 时间内精确计算跳跃上界为 $m$ 且 $\\operatorname{LIS}(\\pi)\\le k-1$ 的排列数，其中多项式的次数与 $m$ 和 $k$ 无关？",
+      "title": "有界跳跃模式规避排列的有限状态计数"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-210826-315B-NadlerBoundedJumpFiniteStateEnumeration",
+  "review_scope": {
+    "boundary_cases": "For n=0, the empty permutation avoids all nonempty patterns and has the empty code. For n=1 the jump is the terminal zero. If k=1 the LIS class contains only the empty permutation, and when n<k all permutations avoid the length-k pattern.",
+    "correspondence": {
+      "conclusion": "A single finite deterministic recognizer for all lengths and exact counts via a suffix recurrence, binary width bound, and coefficient times (n+1)^2 charge answer the two questions affirmatively. The general result specializes to the identity pattern of length k.",
+      "correspondence": "Adding one to both Fin n indices and values recovers the paper’s 1-based indexing, preserving order and signed differences. The specified encoding bijection gives exact recognition, and recurrence plus cardinality gives exact enumeration with the stated arithmetic charge.",
+      "definitions": "The avoidance subtype uses Fin n permutations and increasing position maps preserving pairwise relative order. The signed jump and terminal zero define the value-indexed code. The finite alphabet and DFA acceptance are specified explicitly.",
+      "hypotheses": "The outer universal quantifiers require positive jump bound and nonempty classical pattern. All natural lengths, including zero, are permitted. The original positive m and the pattern length k positive agree with the frozen target.",
+      "reviewer": "site-review-_F5gkuld94Cw-SRd4WGN73XssbKgRtlIafVrsfVU2DE",
+      "scope": "The paper leaves the choice of finite-state description open. The target chooses the effective successor-code construction for arbitrary singleton classical patterns. The fixed upstream construction is more general for finite forbidden lists. Section 9.1 profile minimization and Sections 9.3–9.4 are separate research questions.",
+      "source_statement": "Nadler v1 §9.2 p. 47 lines 2502–2505 defines the bounded-jump avoidance class and asks which fixed patterns have a finite-state description. Lines 2509–2517 give the increasing-pattern/LIS specialization and FPT counting question. Both are represented in the frozen statement."
+    },
+    "dependencies": "The frozen file imports Mathlib and defines its own mathematical objects. The prior solution is fixed to Nadler.automaton, Nadler.acceptedWordsEquiv, Nadler.count_eq and Nadler.table_binary_bound in the cited upstream module, with successorCodeEquiv from its dependency. The actual construction is computable and the bit-time interpretation uses ordinary binary addition.",
+    "domains": "m and lengths are naturals, m and the pattern length are positive, permutations are finite bijections, state and alphabet are finite, and all suffix counts are natural numbers. The finite-state witnesses precede universal n.",
+    "nonvacuity": "The outer universal statement ranges over every positive parameter and all lengths. Every finite-state witness must recognize precisely the actual successor codes, produce a uniquely determined suffix table, and return the exact cardinality at every length.",
+    "preparer": "site-publication-3919c0b097e5443d91bd96594970e9dfc731cc0b",
+    "reviewer": "site-review-_F5gkuld94Cw-SRd4WGN73XssbKgRtlIafVrsfVU2DE",
+    "source_sha256": "53d9404ae7f36f41f68f3c04e6085480f21b895ed1209114b914676439ceaab8",
+    "target_digest": "04162f347be468d8453561c4118de1404c0e1289d984a2d1711f9416d8a6fb22"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Nathaniel Nadler"
+    ],
+    "locator": "§9.2, “Other pattern restrictions,” p. 47, the finite-state question following the definition of the avoidance class and the fixed-parameter counting question in the final sentence.",
+    "path": "README.md",
+    "prior_credit": "Nathaniel Nadler posed the two questions and developed the active-profile transfer system for avoidance of the increasing pattern of length three. Trureturing gives the general construction using successor codes.",
+    "revision": "3919c0b097e5443d91bd96594970e9dfc731cc0b",
+    "sha256": "53d9404ae7f36f41f68f3c04e6085480f21b895ed1209114b914676439ceaab8"
+  },
+  "source_digest": "53d9404ae7f36f41f68f3c04e6085480f21b895ed1209114b914676439ceaab8",
+  "sources": {
+    "README.md": {
+      "sha256": "53d9404ae7f36f41f68f3c04e6085480f21b895ed1209114b914676439ceaab8"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators\n\nabbrev NadlerJumpLetter (m : ℕ) := ↥(Finset.Icc (-(m : ℤ)) (m : ℤ))\nabbrev NadlerClassicalPattern := Σ k : ℕ, Equiv.Perm (Fin k)\n\ndef nadlerJump {n : ℕ} (p : Equiv.Perm (Fin n)) (i : Fin n) : ℤ :=\n  if h : i.val + 1 < n then ((p ⟨i.val + 1, h⟩).val : ℤ) - (p i).val else 0\n\ndef nadlerBounded {n : ℕ} (m : ℕ) (p : Equiv.Perm (Fin n)) : Prop :=\n  ∀ i, -(m : ℤ) ≤ nadlerJump p i ∧ nadlerJump p i ≤ (m : ℤ)\n\ndef nadlerOccurs {n : ℕ} (p : Equiv.Perm (Fin n)) (τ : NadlerClassicalPattern) : Prop :=\n  ∃ positions : Fin τ.1 → Fin n, StrictMono positions ∧\n    ∀ i j, p (positions i) < p (positions j) ↔ τ.2 i < τ.2 j\n\ndef nadlerPermutations (m n : ℕ) (forbidden : List NadlerClassicalPattern) :=\n  {p : Equiv.Perm (Fin n) // nadlerBounded m p ∧ ∀ τ ∈ forbidden, ¬ nadlerOccurs p τ}\n\ndef nadlerEncode {m n : ℕ} (p : Equiv.Perm (Fin n)) (bounded : nadlerBounded m p) :\n    Fin n → NadlerJumpLetter m :=\n  fun value => ⟨nadlerJump p (p.symm value), Finset.mem_Icc.mpr (bounded (p.symm value))⟩\n\n/-- Recognize the successor codes and count them with finite-state suffix counts.\nThe last inequality bounds the charge for binary arithmetic through length n. -/\ndef nadlerFiniteStateEnumeration (m : ℕ) (forbidden : List NadlerClassicalPattern) : Prop :=\n  ∃ (State : Type) (states : Fintype State) (start : State)\n    (step : State → NadlerJumpLetter m → State) (accept : State → Bool)\n    (suffixCount : ℕ → State → ℕ),\n    (∀ n, ∃ encoding : nadlerPermutations m n forbidden ≃\n        {w : List (NadlerJumpLetter m) // w.length = n ∧ accept (w.foldl step start) = true},\n      ∀ p, (encoding p).val = List.ofFn (nadlerEncode p.val p.property.1)) ∧\n    (∀ q, suffixCount 0 q = if accept q then 1 else 0) ∧\n    (∀ t q, suffixCount (t + 1) q = ∑ a, suffixCount t (step q a)) ∧\n    (∀ n, suffixCount n start = Nat.card (nadlerPermutations m n forbidden)) ∧\n    (∀ t q, suffixCount t q < 2 ^ ((2 * m + 1).log2.succ * t + 1)) ∧\n    (∃ coefficient : ℕ, ∀ n,\n      (n + 1) * (@Fintype.card State states) * (2 * m + 1) * ((2 * m + 1).log2.succ * n + 1) ≤\n        coefficient * (n + 1) ^ 2)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (m : ℕ), 0 < m → ∀ (τ : NadlerClassicalPattern), 0 < τ.1 →\n    nadlerFiniteStateEnumeration m [τ]\n",
+    "state": "preparing",
+    "target_digest": "04162f347be468d8453561c4118de1404c0e1289d984a2d1711f9416d8a6fb22"
+  },
+  "target_id": "proposition"
+}
